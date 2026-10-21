@@ -69,7 +69,7 @@ Bootstrap CSS and JavaScript load from the jsDelivr CDN, so an internet connecti
 | `34hr_reset_calculator.js` | Reset start handling, 34-hour calculation, and formatted date output |
 | `split_sleeper_calc.js` | Break-pair checks and remaining-hours calculations |
 
-The repository also contains entries named `34hr_reset_calculator`, `split_sleeper_calculator`, and `trip_calculator`. The combined page currently loads the two JavaScript files listed above; it does not expose a trip calculator.
+Legacy local folders named `34hr_reset_calculator`, `split_sleeper_calculator`, and `trip_calculator` are ignored and are not part of the combined application. The combined page loads the two JavaScript files listed above; it does not expose a trip calculator.
 
 ## Technology
 
