@@ -12,41 +12,80 @@ submitBtn.addEventListener("click", function () {
 function calculateRemainingHours() {
     const resultOnduty = document.getElementById("resultOnduty");
     const resultDriving = document.getElementById("resultDriving");
+
     resultOnduty.textContent = "";
     resultDriving.textContent = "";
 
-    // User inputs length and type of first break
-    const firstBreak = document.getElementById("firstBreak");
-    const firstBreakHours = Number(firstBreak.value);
-    // User inputs length and type of second break
-    const secondBreak = document.getElementById("secondBreak");
-    const secondBreakHours = Number(secondBreak.value);
-    // User inputs hours worked after first break
-    const totalHoursBetweenBreaks = Number(document.getElementById("totalHoursBetweenBreaks").value);
-    // User inputs hours driven after first break
-    const hoursDrivenBetweenBreaks = Number(document.getElementById("hoursDrivenBetweenBreaks").value);
-    // Duty Status
-    const dutyStatusFirstBreak = document.getElementById("dutyStatusFirstBreak").value;
-    const dutyStatusSecondBreak = document.getElementById("dutyStatusSecondBreak").value;
-    // Check if breaks qualify for split sleeper
-    // Are both breaks at least two consecutive hours and qualifying off-duty time?
-    if (firstBreakHours + secondBreakHours >= 10) {
-        if ((firstBreakHours >= 2 && (dutyStatusFirstBreak === "off-duty" || dutyStatusFirstBreak === "sleeperBerth")) && ((secondBreakHours >= 7) && dutyStatusSecondBreak == "sleeperBerth") || (secondBreakHours >= 2 && (dutyStatusSecondBreak === "off-duty" || dutyStatusSecondBreak === "sleeperBerth")) && ((firstBreakHours >= 7) && dutyStatusFirstBreak == "sleeperBerth")) {
-            // If qualifying, subtract hours worked between the breaks from fourteen
-            const remainingOndutyHours = (maxTotalDailyHours - totalHoursBetweenBreaks);
-            // Subtract hours driven between the breaks from eleven
-            const remainingDrivingHours = Math.min(
-                maxTotalDailyDrivingHours - hoursDrivenBetweenBreaks,
-                remainingOndutyHours
-            );
-            resultOnduty.textContent = "On-Duty Hours Remaining: " + remainingOndutyHours;
-            resultDriving.textContent = "Driving Hours Remaining: " + remainingDrivingHours;
-        }
-        else {
-            resultOnduty.textContent = "Breaks do not qualify for split sleeper";
-        }
+    const firstBreakInput = document.getElementById("firstBreak");
+    const secondBreakInput = document.getElementById("secondBreak");
+    const elapsedInput = document.getElementById("totalHoursBetweenBreaks");
+    const drivenInput = document.getElementById("hoursDrivenBetweenBreaks");
+
+    const inputs = [
+        firstBreakInput,
+        secondBreakInput,
+        elapsedInput,
+        drivenInput
+    ];
+
+    if (inputs.some(input => input.value.trim() === "" || !input.checkValidity())) {
+        resultOnduty.textContent = "Please enter valid hours in every field.";
+        return;
     }
-    else {
-        resultOnduty.textContent = "Breaks do not qualify for split sleeper";
+
+    const firstBreakHours = Number(firstBreakInput.value);
+    const secondBreakHours = Number(secondBreakInput.value);
+    const totalHoursBetweenBreaks = Number(elapsedInput.value);
+    const hoursDrivenBetweenBreaks = Number(drivenInput.value);
+
+    const firstStatus = document.getElementById("dutyStatusFirstBreak").value;
+    const secondStatus = document.getElementById("dutyStatusSecondBreak").value;
+
+    if (hoursDrivenBetweenBreaks > totalHoursBetweenBreaks) {
+        resultOnduty.textContent = "Driving hours cannot exceed elapsed hours.";
+        return;
     }
+
+    const firstIsSleeper = firstStatus === "sleeperBerth";
+    const secondIsSleeper = secondStatus === "sleeperBerth";
+
+    const firstIsQualifying = firstStatus === "off-duty" || firstIsSleeper;
+    const secondIsQualifying = secondStatus === "off-duty" || secondIsSleeper;
+
+    const totalBreakHours = firstBreakHours + secondBreakHours;
+
+    const firstShortSecondLong =
+        firstBreakHours >= 2 &&
+        firstIsQualifying &&
+        secondBreakHours >= 7 &&
+        secondIsSleeper;
+
+    const firstLongSecondShort =
+        firstBreakHours >= 7 &&
+        firstIsSleeper &&
+        secondBreakHours >= 2 &&
+        secondIsQualifying;
+
+    const validSplit =
+        totalBreakHours >= 10 &&
+        (firstShortSecondLong || firstLongSecondShort);
+
+    if (!validSplit) {
+        resultOnduty.textContent = "Breaks do not qualify for split sleeper.";
+        return;
+    }
+
+    const remainingWindow = maxTotalDailyHours - totalHoursBetweenBreaks;
+    const remainingDriving = Math.min(
+        maxTotalDailyDrivingHours - hoursDrivenBetweenBreaks,
+        remainingWindow
+    );
+
+    if (remainingWindow < 0 || remainingDriving < 0) {
+        resultOnduty.textContent = "Entered hours exceed the available HOS limits.";
+        return;
+    }
+
+    resultOnduty.textContent = "14-Hour Window Remaining: " + remainingWindow;
+    resultDriving.textContent = "Driving Hours Remaining: " + remainingDriving;
 }
