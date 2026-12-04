@@ -33,15 +33,35 @@
         }
 
         .nav-pills {
-            --bs-nav-link-color: #374151;
-            --bs-nav-link-hover-color: #111827;
+            --bs-nav-link-color: #1F2937;
+            --bs-nav-link-hover-color: #000000;
             --bs-nav-pills-link-active-color: #000;
             --bs-nav-pills-link-active-bg: #F59E0B;
         }
 
-        .nav {
-            --bs-nav-link-color: #F59E0B;
-            --bs-nav-link-hover-color: #D97706;
+        /* Calculator selector tabs: gray track so the unselected tab stays
+           easy to see against the white page. (The old generic .nav rule
+           set ALL nav links to amber #F59E0B, which overrode the pills'
+           dark color and made the unselected tab hard to read.) */
+        #calculatorTabs {
+            background-color: #E5E7EB;
+            padding: 0.375rem;
+            border-radius: 0.75rem;
+        }
+
+        #calculatorTabs .nav-link {
+            color: #1F2937;
+            font-weight: 600;
+        }
+
+        #calculatorTabs .nav-link:hover {
+            color: #000000;
+            background-color: #D1D5DB;
+        }
+
+        #calculatorTabs .nav-link.active {
+            color: #000000;
+            background-color: #F59E0B;
         }
 
         .form-check-input:checked {
