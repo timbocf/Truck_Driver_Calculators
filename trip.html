@@ -1,0 +1,30 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Departure planner</title>
+<style>
+*{box-sizing:border-box}body{background:#eef3f5;color:#153348;font:16px/1.5 system-ui;margin:32px auto;padding:0 16px;max-width:690px}small{letter-spacing:2px;font-weight:bold;color:#097567}h1{margin:4px 0 20px}section,output{display:block;background:white;padding:22px;border-radius:16px;margin-bottom:16px}div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}input,select,button{width:100%;padding:12px;font:inherit;border:1px solid #a9bbc5;background:white;color:inherit;border-radius:8px;margin:5px 0 12px;min-width:0}button{background:#087666;color:white;font-weight:bold;cursor:pointer}output{background:#143449;color:white;white-space:pre-line}strong{font-size:1.45rem;color:#8ff0ce}p{font-size:.9rem}a{color:inherit}@media(max-width:470px){div.z{display:block}}
+</style><a href="./">← Truck Driver Calculators</a><h1>When should I leave?</h1>
+<form id=f><section><b>Route</b><p>Enter your Garmin mileage below, or look up a road estimate by city or address.</p>
+<label>From<input id=a placeholder="Avondale, AZ"></label><label>To<input id=b placeholder="Fullerton, CA"></label>
+<button type=button id=find>Look up route</button><p id=statusLine role=status></p>
+<div><label>Road miles<input required id=m type=number min=.01 step=any></label><label>Average mph<input required id=v type=number min=1 step=any value=55></label></div>
+<p>Lookup sends locations to Photon and OSRM. Check matched locations and verify truck routing on your Garmin. No live traffic or hours-of-service checks. Data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></section>
+<section><b>Appointment</b><p>Use the delivery location’s local date and time. Select both time zones manually.</p>
+<div class=z><label>Departure zone<select id=x></select></label><label>Delivery zone<select id=y></select></label></div>
+<label>Appointment at destination<input type=datetime-local required id=appt></label>
+<div><label>Stops (min)<input required type=number min=0 value=0 id=s></label><label>Traffic cushion (min)<input required type=number min=0 value=15 id=t></label><label>Arrive early (min)<input required type=number min=0 value=30 id=e></label><label>Pre-trip (min)<input required type=number min=0 value=15 id=p></label></div></section>
+<button>Calculate departure</button></form><output id=r aria-live=polite style="display:none"></output>
+<script>
+const $=id=>document.getElementById(id),val=id=>$(id).value,n=id=>Number(val(id))
+for(let id of ['x','y'])for(let [name,zone] of Object.entries({Arizona:'Phoenix',Pacific:'Los_Angeles',Mountain:'Denver',Central:'Chicago',Eastern:'New_York',Alaska:'Anchorage',Hawaii:'Honolulu'}))$(id).add(new Option(name,(name==='Hawaii'?'Pacific/':'America/')+zone))
+$('y').selectedIndex=1
+let base=0,version=0
+$('f').oninput=ev=>{ $('r').style.display='none';if(['a','b','m'].includes(ev.target.id)){version++;if(base&&ev.target.id!=='m')$('m').value='';base=0;$('statusLine').textContent=''}}
+async function json(url){let res=await fetch(url,{signal:AbortSignal.timeout(18000)});if(!res.ok)throw Error();return res.json()}
+async function place(id){let q=val(id).trim();if(!q)throw Error();let h=(await json('https://photon.komoot.io/api/?limit=1&lang=en&q='+encodeURIComponent(q))).features[0],d=h.properties;return [h.geometry.coordinates.join(','),[d.name,d.housenumber,d.street,d.city,d.state,d.country].filter(Boolean).join(', ')]}
+$('find').onclick=async()=>{let k=++version,msg=$('statusLine');base=0;$('m').value='';$('r').style.display='none';msg.textContent='Looking up route…';try{let A=await place('a'),B=await place('b'),h=(await json('https://router.project-osrm.org/route/v1/driving/'+A[0]+';'+B[0]+'?overview=false')).routes[0];if(k!==version)return;base=Math.ceil(h.duration/60);$('m').value=(h.distance/1609.344).toFixed(1);msg.textContent=A[1]+' → '+B[1]+'. Car estimate '+dur(base)+'. Using the longer of this and your speed estimate. Editing mileage switches to manual timing.'}catch{if(k===version)msg.textContent='Lookup failed. Check both addresses or enter road miles manually.'}}
+function dur(m){return Math.floor(m/60)+' h '+m%60+' min'}
+function instant(w,z){let fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:z,dateStyle:'short',timeStyle:'short',hourCycle:'h23'}),u=Date.parse(w+'Z'),hits=[];for(let i=-14;i<=14;i++){let d=u+i*3600000;if(fmt.format(d).replace(' ','T')===w)hits.push(d)}return hits}
+function show(d,z){return new Intl.DateTimeFormat('en-US',{timeZone:z,weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).format(d)}
+$('f').onsubmit=ev=>{ev.preventDefault();let r=$('r'),x=val('x'),y=val('y'),hits=instant(val('appt'),y);r.style.display='block';if(!hits.length){r.textContent='This local time does not exist. Check the daylight saving change.';return}
+let drive=Math.max(base,Math.ceil(60*n('m')/n('v'))),total=drive+n('s')+n('t'),arr=hits[0]-60000*n('e'),leave=arr-total*60000,start=leave-n('p')*60000
+r.innerHTML='LEAVE BY · ORIGIN TIME\n<strong>'+show(leave,x)+'</strong>\n\nStart pre-trip · '+show(start,x)+'\nTarget arrival · '+show(arr,y)+'\nAppointment · '+show(hits[0],y)+'\n\nDriving · '+dur(drive)+'\nStops and traffic allowance · '+dur(total-drive)+'\nDeparture to arrival · '+dur(total)+(start<Date.now()?'\n\nThe recommended start has already passed.':'')+(hits.length>1?'\nRepeated daylight saving hour. Using the earlier appointment occurrence.':'');r.scrollIntoView({block:'nearest'})}
+</script></html>
