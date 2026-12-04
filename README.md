@@ -26,8 +26,10 @@ Enter:
 
 - The length and duty status of the first break.
 - The length and duty status of the second break.
-- The total hours between the breaks.
+- The total hours between the breaks — or, instead, the **end time of the first break** and the **start time of the second break**, and the calculator works out the total hours between them and fills that field in automatically. Enter both times or neither; entering only one is reported as an error, as is a second break that does not start after the first break ends.
 - The hours driven between the breaks.
+
+When the two times are used, the results also show the worked-out **Time Between Breaks** in hours.
 
 Use decimal hours for partial hours: **2.5** means two hours and thirty minutes.
 

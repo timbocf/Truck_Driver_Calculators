@@ -175,6 +175,19 @@
                 <div class="card shadow-sm mb-4">
                     <div class="card-body p-4">
                         <h5 class="card-title mb-4">Time Between Breaks</h5>
+                        <div class="mb-3"><label for="firstBreakEnd" class="form-label fw-bold">End Time of First
+                                Break</label><input type="datetime-local" class="form-control form-control-lg"
+                                name="firstBreakEnd" id="firstBreakEnd">
+                            <div class="form-text">When your first break ended and you went back on duty / started
+                                driving.</div>
+                        </div>
+                        <div class="mb-3"><label for="secondBreakStart" class="form-label fw-bold">Start Time of
+                                Second Break</label><input type="datetime-local" class="form-control form-control-lg"
+                                name="secondBreakStart" id="secondBreakStart">
+                            <div class="form-text">When your second break began. Enter both times and Total Hours
+                                Between Breaks fills in automatically — or leave both blank and type the total
+                                yourself.</div>
+                        </div>
                         <div class="mb-3"><label for="totalHoursBetweenBreaks" class="form-label fw-bold">Total Hours
                                 Between Breaks</label><input type="number" class="form-control form-control-lg"
                                 name="totalHoursBetweenBreaks" id="totalHoursBetweenBreaks" min="0" max="14" step="any"
@@ -191,6 +204,7 @@
                 <div class="card shadow-sm">
                     <div class="card-body p-4">
                         <h5 class="card-title mb-3">Calculation Results</h5>
+                        <div id="resultBetween" class="fs-5 fw-bold mb-3"></div>
                         <div id="resultOnduty" class="fs-5 fw-bold mb-3"></div>
                         <div id="resultDriving" class="fs-5 fw-bold"></div>
                     </div>
