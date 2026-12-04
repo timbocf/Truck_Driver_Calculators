@@ -1,11 +1,23 @@
 <!-- index.html -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Calculators for Semi Truck Drivers</title>
+    <script>
+        // Apply the saved light/dark choice before the page paints, so
+        // there's no flash of the wrong mode. First visit: follow the
+        // device's own light/dark setting.
+        (function () {
+            var saved = null;
+            try { saved = localStorage.getItem('hos-theme'); } catch (e) { }
+            var theme = (saved === 'dark' || saved === 'light') ? saved :
+                (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         :root {
@@ -64,6 +76,27 @@
             background-color: #F59E0B;
         }
 
+        /* Dark mode: same tab bar, darker track and light text so the
+           unselected tab stays easy to see. The rest of the page (cards,
+           inputs, text) follows Bootstrap's built-in dark theme. */
+        [data-bs-theme="dark"] #calculatorTabs {
+            background-color: #374151;
+        }
+
+        [data-bs-theme="dark"] #calculatorTabs .nav-link {
+            color: #F9FAFB;
+        }
+
+        [data-bs-theme="dark"] #calculatorTabs .nav-link:hover {
+            color: #FFFFFF;
+            background-color: #4B5563;
+        }
+
+        [data-bs-theme="dark"] #calculatorTabs .nav-link.active {
+            color: #000000;
+            background-color: #F59E0B;
+        }
+
         .form-check-input:checked {
             background-color: #F59E0B;
             border-color: #F59E0B;
@@ -93,7 +126,15 @@
 
 <body>
     <div class="container py-4" style="max-width: 700px;">
-        <h1 class="text-center mb-4">Truck Driver HOS Calculators</h1>
+        <h1 class="text-center mb-3">Truck Driver HOS Calculators</h1>
+
+        <div class="d-flex justify-content-end align-items-center gap-2 mb-4">
+            <label for="themeSelect" class="form-label fw-bold mb-0">Appearance</label>
+            <select id="themeSelect" class="form-select w-auto" aria-label="Choose light or dark mode">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+            </select>
+        </div>
 
         <ul class="nav nav-pills nav-fill gap-2 mb-4" id="calculatorTabs" role="tablist">
             <li class="nav-item" role="presentation">
@@ -236,6 +277,19 @@
     <script src="34hr_reset_calculator.js"></script>
     <script src="split_sleeper_calc.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Light/dark selector: start on the mode the head script applied,
+        // and remember the choice for the next visit.
+        (function () {
+            var sel = document.getElementById('themeSelect');
+            if (!sel) return;
+            sel.value = document.documentElement.getAttribute('data-bs-theme') || 'light';
+            sel.addEventListener('change', function () {
+                document.documentElement.setAttribute('data-bs-theme', sel.value);
+                try { localStorage.setItem('hos-theme', sel.value); } catch (e) { }
+            });
+        })();
+    </script>
 </body>
 
 </html>
